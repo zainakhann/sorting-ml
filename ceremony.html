@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Ceremony</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{
+    --bg: #000000;
+    --bg-deep: #000000;
+    --gold: #c9a961;
+    --gold-dim: #8a7440;
+    --parchment: #e8dfc8;
+    --ember: #8b5fbf;
+    --ink: #a8a4b8;
+    --ink-dim: #57536a;
+  }
+
+  *{ margin:0; padding:0; box-sizing:border-box; }
+
+  html,body{
+    width:100%; height:100%;
+    background:var(--bg-deep);
+    color:var(--parchment);
+    font-family:'Inter', sans-serif;
+    overflow:hidden;
+  }
+
+  .scene{
+    position:fixed; inset:0;
+    width:100%; height:100%;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  #canvas-bg{
+    position:absolute; inset:0;
+    width:100%; height:100%;
+  }
+
+  .fog-layer{
+    position:absolute; inset:-10%;
+    width:120%; height:120%;
+    pointer-events:none;
+    opacity:0.5;
+    mix-blend-mode:screen;
+  }
+  .fog-a{
+    background: radial-gradient(ellipse 60% 40% at 30% 70%, rgba(139,95,191,0.10), transparent 70%);
+    animation: driftA 38s ease-in-out infinite;
+  }
+  .fog-b{
+    background: radial-gradient(ellipse 50% 35% at 75% 60%, rgba(201,169,97,0.06), transparent 70%);
+    animation: driftB 46s ease-in-out infinite;
+  }
+  @keyframes driftA{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(4%,-3%) scale(1.08); }
+  }
+  @keyframes driftB{
+    0%,100%{ transform: translate(0,0) scale(1); }
+    50%{ transform: translate(-5%,2%) scale(1.05); }
+  }
+
+  .vignette{
+    position:absolute; inset:0;
+    background: radial-gradient(ellipse 70% 60% at 50% 45%, transparent 40%, rgba(5,5,9,0.85) 100%);
+    pointer-events:none;
+  }
+
+/* ---------- Scene 1: Landing ---------- */
+  #scene-landing{ z-index:2; }
+
+  .floating-candles{ position:absolute; inset:0; z-index:1; opacity:0; pointer-events:none; }
+  .candle{ position:absolute; filter: drop-shadow(0 6px 14px rgba(0,0,0,0.35)); }
+  .candle-svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .candle-flame, .candle-flame-outer{ transform-box: fill-box; transform-origin: 50% 100%; }
+  .candle-glow{ transform-box: fill-box; transform-origin: 50% 50%; }
+
+  .landing-content{
+    position:relative; z-index:3;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding:24px;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace; font-size:11px; letter-spacing:0.4em;
+    text-transform:uppercase; color:var(--gold-dim); margin-bottom:44px; opacity:0;
+    display:flex; align-items:center; justify-content:center; gap:12px;
+  }
+  .eyebrow-dot{ width:5px; height:5px; border-radius:50%; background:var(--gold); box-shadow:0 0 8px 2px rgba(201,169,97,0.6); animation: pulse-dot 2.4s ease-in-out infinite; flex-shrink:0; }
+  @keyframes pulse-dot{ 0%,100%{ opacity:0.4; } 50%{ opacity:1; } }
+  .eyebrow-rule{ width:36px; height:1px; background:linear-gradient(90deg, transparent, var(--gold-dim)); }
+  .eyebrow-rule.flip{ background:linear-gradient(90deg, var(--gold-dim), transparent); }
+
+  .title{
+    font-family:'Cormorant Garamond', serif; font-weight:500;
+    font-size:clamp(52px, 9.5vw, 124px); line-height:1.02; letter-spacing:0.01em;
+    color:var(--parchment); text-shadow: 0 0 46px rgba(201,169,97,0.16); opacity:0;
+  }
+  .title em{ font-style:italic; color:var(--gold); font-weight:400; }
+
+  .subtitle{
+    font-family:'Cormorant Garamond', serif; font-style:italic; font-weight:400;
+    font-size:clamp(17px, 2vw, 20px); line-height:1.75; color:var(--ink);
+    max-width:440px; margin:44px 0 64px; opacity:0;
+  }
+
+  .cta-wrap{ position:relative; width:180px; height:180px; opacity:0; margin-top:-18px; }
+  .cta-ring-svg{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
+  .cta-ring-path{
+    fill:none; stroke:var(--gold-dim); stroke-width:1;
+    filter: drop-shadow(0 0 3px rgba(201,169,97,0.3));
+    transition: stroke 0.4s ease, filter 0.4s ease;
+  }
+  .cta-wrap:hover .cta-ring-path{ stroke:var(--gold); filter: drop-shadow(0 0 10px rgba(201,169,97,0.7)); }
+
+  .cta-btn{
+    position:absolute; inset:14px; border-radius:50%;
+    border:1px solid var(--gold-dim);
+    background: radial-gradient(circle at 34% 28%, rgba(201,169,97,0.10), rgba(0,0,0,0) 70%);
+    cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px;
+    color:var(--parchment); transition: color 0.4s ease, background 0.4s ease, border-color 0.4s ease;
+  }
+  .cta-btn:hover{ color:var(--gold); border-color:var(--gold); background: radial-gradient(circle at 34% 28%, rgba(201,169,97,0.18), rgba(0,0,0,0) 70%); }
+  .cta-btn:focus-visible{ outline:1px solid var(--gold); outline-offset:6px; }
+  .cta-icon{ opacity:0.85; transition: opacity 0.4s ease, transform 0.4s ease; }
+  .cta-btn:hover .cta-icon{ opacity:1; transform: rotate(-8deg); }
+  .cta-label{
+    font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.18em;
+    text-transform:uppercase; line-height:1.5; text-align:center;
+  }
+
+  .landing-hint{
+    position:absolute; bottom:38px; left:50%; transform:translateX(-50%);
+    font-family:'JetBrains Mono', monospace; font-size:10px; letter-spacing:0.25em;
+    text-transform:uppercase; color:var(--ink-dim); opacity:0; z-index:3;
+  }
+
+  /* ---------- Scene 2: The Hat Awakens ---------- */
+  #scene-hat{
+    z-index:5;
+    opacity:0;
+    pointer-events:none;
+    flex-direction:column;
+  }
+  #scene-hat.active{ pointer-events:auto; }
+
+  .hat-glow{
+    position:absolute;
+    width:420px; height:420px;
+    border-radius:50%;
+    background: radial-gradient(circle, rgba(139,95,191,0.18), transparent 70%);
+    filter: blur(20px);
+    opacity:0;
+  }
+
+  /* ---- The Sorting Hat itself (Scene 2 signature element) ---- */
+  .hat-stage{
+    position:relative;
+    z-index:3;
+    width:190px;
+    height:225px;
+    margin-bottom:6px;
+    opacity:0;
+    filter: drop-shadow(0 10px 26px rgba(0,0,0,0.65));
+  }
+  .hat-svg{ width:100%; height:100%; overflow:visible; }
+  .hat-fold{ pointer-events:none; }
+  .hat-eye{
+    opacity:0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .hat-eye.awake{ animation: hatEyeGlow 2.8s ease-in-out infinite; }
+  @keyframes hatEyeGlow{
+    0%,100%{ filter: drop-shadow(0 0 5px rgba(201,169,97,0.65)) drop-shadow(0 0 11px rgba(201,169,97,0.3)); }
+    50%{ filter: drop-shadow(0 0 9px rgba(201,169,97,1)) drop-shadow(0 0 20px rgba(201,169,97,0.55)); }
+  }
+  .hat-mouth{
+    opacity:0;
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  .hat-crack{
+    stroke:var(--ember);
+    opacity:0;
+  }
+
+  .dialogue{
+    position:relative;
+    z-index:3;
+    max-width:560px;
+    padding:0 32px;
+    text-align:center;
+  }
+
+
+  .dialogue-line{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(30px, 5.5vw, 48px);
+    line-height:1.5;
+    color:var(--parchment);
+    min-height:1.5em;
+  }
+
+  .cursor{
+    display:inline-block;
+    width:2px;
+    height:0.9em;
+    background:var(--gold);
+    margin-left:3px;
+    vertical-align:text-bottom;
+    animation: blink 0.9s step-end infinite;
+  }
+  @keyframes blink{
+    0%,45%{ opacity:1; }
+    50%,100%{ opacity:0; }
+  }
+
+  .skip-hint{
+    position:absolute;
+    bottom:40px;
+    left:50%;
+    transform:translateX(-50%);
+    font-family:'JetBrains Mono', monospace;
+    font-size:10px;
+    letter-spacing:0.25em;
+    text-transform:uppercase;
+    color:var(--ink-dim);
+    opacity:0;
+  }
+
+  /* ---------- Scene 3: The Ceremony (questions) ---------- */
+  #scene-question{
+    z-index:6;
+    opacity:0;
+    pointer-events:none;
+    flex-direction:column;
+  }
+  #scene-question.active{ pointer-events:auto; }
+
+  .question-wrap{
+    position:relative;
+    z-index:3;
+    max-width:640px;
+    width:100%;
+    padding:0 28px;
+    text-align:center;
+  }
+
+  .progress-track{
+    display:flex;
+    gap:8px;
+    justify-content:center;
+    margin-bottom:44px;
+  }
+  .progress-dot{
+    width:5px; height:5px;
+    border-radius:50%;
+    background:var(--ink-dim);
+    transition: background 0.5s ease, box-shadow 0.5s ease, width 0.5s ease;
+  }
+  .progress-dot.filled{
+    background:var(--gold);
+    box-shadow:0 0 6px 1px rgba(201,169,97,0.5);
+  }
+  .progress-dot.current{
+    width:16px;
+    border-radius:3px;
+  }
+
+  .question-text{
+    font-family:'Cormorant Garamond', serif;
+    font-style:italic;
+    font-weight:400;
+    font-size:clamp(22px, 3.4vw, 30px);
+    line-height:1.5;
+    color:var(--parchment);
+    min-height:2.6em;
+    margin-bottom:40px;
+  }
+
+  .choices{
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+  }
+
+  .choice-btn{
+    position:relative;
+    background:rgba(232,223,200,0.02);
+    border:1px solid rgba(201,169,97,0.22);
+    border-radius:3px;
+    padding:18px 24px;
+    font-family:'Inter', sans-serif;
+    font-weight:300;
+    font-size:15px;
+    line-height:1.4;
+    color:var(--ink);
+    text-align:left;
+    cursor:pointer;
+    opacity:0;
+    transform:translateY(10px);
+    transition: border-color 0.35s ease, background 0.35s ease, color 0.35s ease;
+  }
+  .choice-btn:hover{
+    border-color:var(--gold);
+    background:rgba(201,169,97,0.06);
+    color:var(--parchment);
+  }
+  .choice-btn:disabled{
+    pointer-events:none;
+  }
+  .choice-btn.chosen{
+    border-color:var(--gold);
+    background:rgba(201,169,97,0.1);
+    color:var(--gold);
+  }
+  .choice-btn.faded{
+    opacity:0.25 !important;
+  }
+
+  /* ---------- Scene 4 stub: thinking / debug reveal ---------- */
+  #scene-thinking{
+    z-index:7;
+    opacity:0;
+    pointer-events:none;
+    flex-direction:column;
+  }
+  #scene-thinking.active{ pointer-events:auto; }
+
+  .thinking-text{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing:0.05em;
+    color:var(--ink);
+    text-align:left;
+    max-width:420px;
+    line-height:1.9;
+    white-space:pre-wrap;
+  }
+  .thinking-text .top-house{
+    color:var(--gold);
+  }
+
+  /* ---------- Scene 4: The Hat Thinks ---------- */
+  #scene-thinking .hat-glow{
+    /* color set dynamically per top house via inline style */
+  }
+
+  /* ============================================================
+   SECTION: CSS — replace your existing #scene-reveal rules
+   with everything below, down to the closing marker.
+   ============================================================ */
+
+#scene-reveal{
+  z-index:8; opacity:0; pointer-events:none; flex-direction:column;
+  align-items:center; justify-content:flex-start;
+  overflow-y:auto; padding:56px 0 60px;
+}
+#scene-reveal.active{ pointer-events:auto; }
+
+.flash-overlay{
+  position:fixed; inset:0; z-index:20; background:#fff; opacity:0; pointer-events:none;
+}
+
+.reveal-aura{
+  position:absolute; z-index:1; width:900px; height:900px; border-radius:50%; pointer-events:none;
+  background: radial-gradient(circle, rgba(var(--house-glow),0.16), transparent 65%);
+  opacity:0; filter:blur(10px);
+}
+
+.reveal-wrap{
+  position:relative; z-index:3; max-width:1120px; width:100%; padding:0 28px;
+  text-align:center; display:flex; flex-direction:column; align-items:center;
+}
+
+/* ---- banners (secondary "houses considered" recap, sits below the hero) ---- */
+.considered-label{
+  font-family:'JetBrains Mono',monospace; font-size:9px; letter-spacing:0.3em;
+  text-transform:uppercase; color:var(--ink-dim); opacity:0; margin:38px 0 16px;
+}
+.banner-row{
+  display:flex; gap:10px; justify-content:center; margin-bottom:8px; flex-wrap:wrap;
+  margin-top:60px;
+}
+.banner{
+  width:50px; height:80px; position:relative; opacity:0; transform:translateY(-40px);
+  filter:brightness(0.4) saturate(0.55);
+  transition: filter 0.6s ease;
+}
+.banner.is-winner{ filter:brightness(1) saturate(1); }
+.banner svg{ width:100%; height:100%; display:block; overflow:visible; }
+.banner-label{
+  position:absolute; bottom:-18px; left:0; right:0; text-align:center;
+  font-family:'JetBrains Mono',monospace; font-size:7px; letter-spacing:0.1em;
+  text-transform:uppercase; color:var(--ink-dim); transition:color 0.6s ease;
+}
+.banner.is-winner .banner-label{ color:var(--house-accent); }
+
+/* ---- eyebrow / headline ---- */
+.reveal-eyebrow{
+  font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.4em;
+  text-transform:uppercase; color:var(--ink-dim); opacity:0; margin-bottom:18px;
+}
+.reveal-rule{
+  width:100%; max-width:340px; height:1px; opacity:0;
+  background:linear-gradient(90deg, transparent, var(--house-accent), transparent);
+}
+.reveal-rule.top{ margin-bottom:22px; }
+.reveal-rule.bottom{ margin-top:26px; margin-bottom:8px; }
+
+.reveal-house-name{
+  font-family:'Cormorant Garamond',serif; font-weight:700; font-size:clamp(64px,13vw,132px);
+  letter-spacing:0.02em; line-height:0.95; color:var(--house-accent);
+  text-shadow: 0 0 60px rgba(var(--house-glow),0.45), 0 0 120px rgba(var(--house-glow),0.2);
+  opacity:0;
+}
+
+.trait-tags{
+  display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+  font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.1em;
+  text-transform:uppercase; color:var(--ink); opacity:0; margin-top:4px;
+}
+.trait-tags span::after{ content:'•'; margin-left:10px; color:var(--house-accent); }
+.trait-tags span:last-child::after{ content:''; margin-left:0; }
+
+.reveal-confidence{
+  font-family:'JetBrains Mono',monospace; font-size:13px; letter-spacing:0.15em;
+  color:var(--ink); margin-top:16px; opacity:0;
+}
+.reveal-confidence b{ color:var(--house-accent); font-size:15px; }
+
+/* ---- crest (the hero — big, metallic, glowing) ---- */
+.crest-stage{
+  position:relative; width:280px; height:280px; margin:36px 0 6px; opacity:0; transform:scale(0.6);
+}
+.crest-ring-outer{
+  position:absolute; inset:0; border-radius:50%;
+  box-shadow: 0 0 50px 6px rgba(var(--house-glow),0.35), inset 0 0 30px rgba(var(--house-glow),0.2);
+  animation: crestPulse 3.2s ease-in-out infinite;
+}
+@keyframes crestPulse{
+  0%,100%{ box-shadow:0 0 40px 4px rgba(var(--house-glow),0.28), inset 0 0 24px rgba(var(--house-glow),0.16); }
+  50%{ box-shadow:0 0 66px 10px rgba(var(--house-glow),0.5), inset 0 0 36px rgba(var(--house-glow),0.26); }
+}
+.crest-svg{ position:relative; width:100%; height:100%; z-index:2; }
+.crest-shine{
+  position:absolute; inset:0; border-radius:50%; overflow:hidden; z-index:3; pointer-events:none;
+}
+.crest-shine::before{
+  content:''; position:absolute; top:-50%; left:-50%; width:200%; height:200%;
+  background: conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.22) 8deg, transparent 22deg, transparent 360deg);
+  animation: shineSpin 5s linear infinite;
+}
+@keyframes shineSpin{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+
+/* ---- points ---- */
+.points-block{ margin-top:30px; opacity:0; }
+.points-label{
+  font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.3em; text-transform:uppercase;
+  color:var(--ink-dim); margin-bottom:8px;
+}
+.points-value{
+  font-family:'Cormorant Garamond',serif; font-weight:600; font-size:40px; color:var(--house-accent);
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.points-coin{ width:20px; height:20px; }
+
+/* ---- continue button (phase gate) ---- */
+.continue-gate{ margin-top:40px; opacity:0; }
+
+/* ---- house detail expander ---- */
+.house-detail{
+  max-height:0; overflow:hidden; opacity:0; width:100%;
+  transition: max-height 0.5s ease, opacity 0.4s ease, margin-top 0.4s ease;
+}
+.house-detail.open{ max-height:220px; opacity:1; margin-top:18px; }
+.house-detail-inner{
+  border:1px solid rgba(var(--house-glow),0.3); border-radius:4px; padding:18px 20px;
+  background:rgba(var(--house-glow),0.05); text-align:left;
+}
+.house-detail-inner h4{
+  font-family:'Cormorant Garamond',serif; font-style:italic; color:var(--house-accent); font-size:18px; margin-bottom:6px;
+}
+.house-detail-inner p{ font-family:'Inter',sans-serif; font-weight:300; font-size:13px; color:var(--ink); line-height:1.6; }
+
+/* ---- certificate (replaces profile panel / parchment / radar / badge) ---- */
+.profile-panel{
+  margin-top:44px; width:100%; max-width:1100px;
+  min-height:440px;
+  opacity:0;
+  position:relative;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  background: #000000;
+  border:1px solid rgba(var(--house-glow),0.32);
+  border-radius:5px;
+  padding:70px 60px 32px;
+  box-shadow:
+    0 50px 110px -20px rgba(0,0,0,0.65),
+    inset 0 1px 0 rgba(255,255,255,0.05),
+    inset 0 0 70px rgba(var(--house-glow),0.05);
+}
+.profile-corner-tl, .profile-corner-tr, .profile-corner-bl, .profile-corner-br{
+  position:absolute; width:26px; height:26px; border:1px solid var(--house-accent); opacity:0.55;
+}
+.profile-corner-tl{ top:14px; left:14px; border-right:none; border-bottom:none; }
+.profile-corner-tr{ top:14px; right:14px; border-left:none; border-bottom:none; }
+.profile-corner-bl{ bottom:14px; left:14px; border-right:none; border-top:none; }
+.profile-corner-br{ bottom:14px; right:14px; border-left:none; border-top:none; }
+
+.badge-block{
+  position:absolute; top:-64px; left:50%; transform:translateX(-50%) scale(0.4) rotate(-20deg);
+  transform-origin:50% 50%; width:140px; height:140px; opacity:0;
+}
+.badge-ring-text{ position:absolute; inset:0; animation: sealSpin 34s linear infinite; }
+@keyframes sealSpin{ from{ transform:rotate(0deg);} to{ transform:rotate(360deg);} }
+.badge-ring-text text{ font-family:'JetBrains Mono', monospace; font-size:6.4px; letter-spacing:2.5px; fill: var(--house-accent-2); opacity:0.75; }
+.badge-seal{
+  position:absolute; top:16px; left:16px; width:108px; height:108px; border-radius:50%;
+  background: radial-gradient(circle at 32% 26%, var(--house-accent-2), var(--house-accent) 58%, #17130d 100%);
+  border:3px solid rgba(5,5,9,0.5);
+  box-shadow: 0 12px 30px rgba(var(--house-glow),0.45), inset 0 3px 6px rgba(255,255,255,0.25), inset 0 -6px 10px rgba(0,0,0,0.4);
+  display:flex; align-items:center; justify-content:center; overflow:hidden;
+}
+.badge-seal svg{ width:60%; height:60%; position:relative; z-index:2; }
+.badge-seal::after{
+  content:''; position:absolute; top:-70%; left:-15%; width:55%; height:240%;
+  background:linear-gradient(120deg, transparent, rgba(255,255,255,0.32), transparent);
+  animation: badgeShine 4.5s ease-in-out infinite;
+}
+/* applied briefly during capture, so the download isn't a mid-animation frame */
+  .capture-freeze .badge-ring-text{ animation:none; }
+  .capture-freeze .badge-seal::after{ animation:none; opacity:0; }
+  .capture-freeze .badge-seal{
+    background: radial-gradient(circle at 32% 26%, var(--house-accent-2), var(--house-accent) 40%, var(--house-accent) 75%, #17130d 100%) !important;
+    filter: saturate(1.7) brightness(1.12) !important;
+    box-shadow: 0 0 0 4px rgba(var(--house-glow),0.55) !important;
+  }
+  /* html2canvas can't reliably rasterize this steep-angle repeating gradient
+     (internal tile-canvas rounds to 0x0 and throws) — drop it just for capture */
+  .profile-panel.capture-freeze{
+    background:#000000 !important;
+    background-color:#000000 !important;
+    padding-top:180px !important;
+  }
+  /* give the badge real clearance from the top border and from the text
+     below it, instead of the tight overlap used in the live on-screen view */
+  .capture-freeze .badge-block{
+    top:20px !important;
+  }
+@keyframes badgeShine{
+  0%{ transform:translateX(-30px) rotate(18deg); }
+  55%{ transform:translateX(150px) rotate(18deg); }
+  100%{ transform:translateX(150px) rotate(18deg); }
+}
+
+.profile-eyebrow{
+  text-align:center; font-family:'JetBrains Mono',monospace; font-size:11px;
+  letter-spacing:0.36em; text-transform:uppercase; color:var(--ink-dim); margin-top:0;
+}
+.cert-body-wrap{
+  width:100%; max-width:560px;
+  display:flex; flex-direction:column; align-items:center;
+}
+.badge-seal-house{
+  text-align:center; font-family:'Cormorant Garamond', serif; font-weight:600;
+  font-size:clamp(30px, 5vw, 42px); color:var(--house-accent); margin-top:8px;
+  text-shadow:0 0 30px rgba(var(--house-glow),0.35);
+}
+.profile-rule{
+  width:110px; height:1px; margin:20px auto 20px;
+  background:linear-gradient(90deg, transparent, var(--house-accent), transparent); opacity:0.5;
+}
+
+.parchment-card{ opacity:0; text-align:center; }
+.parchment-text{
+  font-family:'Cormorant Garamond',serif; font-style:italic; font-weight:400;
+  font-size:19px; line-height:1.55; color:var(--parchment); max-width:none; margin:0;
+}
+
+.radar-wrap{ margin-top:28px; width:100%; max-width:420px; display:flex; flex-direction:column; gap:11px; }
+.trait-row{ display:grid; grid-template-columns:96px 1fr 34px; align-items:center; gap:12px; }
+.trait-name{ font-family:'JetBrains Mono',monospace; font-size:11px; letter-spacing:0.15em; text-transform:uppercase; color:var(--ink); text-align:right; }
+.trait-track{ position:relative; height:4px; border-radius:2px; background:rgba(255,255,255,0.07); overflow:hidden; }
+.trait-fill{ position:absolute; inset:0 100% 0 0; border-radius:2px; background:linear-gradient(90deg, var(--house-accent), var(--house-accent-2)); box-shadow:0 0 8px rgba(var(--house-glow),0.5); }
+.trait-pct{ font-family:'JetBrains Mono',monospace; font-size:11px; color:var(--ink-dim); text-align:left; }
+.badge-caption{
+  width:100%; max-width:420px;
+  margin-top:28px; padding-top:14px; border-top:1px solid rgba(255,255,255,0.08);
+  display:flex; align-items:center; justify-content:space-between;
+  font-family:'JetBrains Mono',monospace; font-size:10.5px; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-dim);
+}
+.badge-caption b{
+  display:block; margin-top:4px; font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-weight:500; font-size:15px; letter-spacing:0; text-transform:none; color:var(--house-accent);
+}
+
+/* ---- actions ---- */
+.reveal-actions{ margin-top:46px; display:flex; gap:14px; opacity:0; flex-wrap:wrap; justify-content:center; }
+.reveal-btn{
+  position:relative; overflow:hidden;
+  font-family:'JetBrains Mono',monospace; font-size:10px; letter-spacing:0.15em; text-transform:uppercase;
+  padding:15px 24px; border-radius:3px; cursor:pointer; background:transparent;
+  transition: border-color 0.3s ease, color 0.3s ease, background 0.3s ease, transform 0.2s ease;
+}
+.reveal-btn:hover{ transform:translateY(-2px); }
+.reveal-btn::after{
+  content:''; position:absolute; top:0; left:-60%; width:40%; height:100%;
+  background:linear-gradient(120deg, transparent, rgba(255,255,255,0.18), transparent);
+  transform:skewX(-20deg);
+}
+.reveal-btn:hover::after{ animation: btnShine 0.7s ease; }
+@keyframes btnShine{ from{ left:-60%; } to{ left:140%; } }
+.reveal-btn.primary{ border:1px solid var(--house-accent); color:var(--house-accent); }
+.reveal-btn.primary:hover{ background:rgba(var(--house-glow),0.12); }
+.reveal-btn.ghost{ border:1px solid rgba(168,164,184,0.25); color:var(--ink-dim); }
+.reveal-btn.ghost:hover{ color:var(--ink); border-color:rgba(168,164,184,0.5); }
+
+.confetti-piece{ position:fixed; top:50%; left:50%; pointer-events:none; z-index:15; }
+
+@media (max-width:640px){
+  .reveal-house-name{ font-size:clamp(46px,15vw,80px); }
+  .banner{ width:56px; height:90px; }
+  .reveal-actions{ flex-direction:column; width:100%; }
+  .crest-stage{ width:210px; height:210px; }
+  .profile-panel{
+    min-height:0;
+    padding:68px 22px 28px;
+  }
+  .badge-block{ top:-54px; left:50%; transform:translateX(-50%) scale(0.4) rotate(-20deg); }
+  .cert-left{
+    border-right:none; border-bottom:1px solid rgba(255,255,255,0.08);
+    padding-right:0; padding-bottom:22px; margin-bottom:22px;
+  }
+  .cert-right{ padding-left:0; }
+  .parchment-card, .parchment-text{ text-align:center; }
+  .parchment-text{ max-width:460px; margin:0 auto; }
+  .trait-row{ grid-template-columns:76px 1fr 30px; gap:10px; }
+}
+@media (prefers-reduced-motion: reduce){
+  .crest-shine::before, .badge-seal::after, .reveal-btn::after{ animation:none !important; }
+}
+
+  @media (max-width: 640px){
+    .title{ font-size:clamp(40px, 14vw, 72px); }
+    .subtitle{ font-size:14px; padding:0 12px; }
+    .choice-btn{ font-size:14px; padding:16px 18px; }
+    .reveal-actions{ flex-direction:column; width:100%; }
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .fog-a, .fog-b, .eyebrow::before, .cursor, .hat-eye.awake{ animation:none !important; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="canvas-bg"></canvas>
+
+<div class="flash-overlay" id="flashOverlay"></div>
+
+<!-- SCENE 1: LANDING -->
+<section id="scene-landing" class="scene">
+  <div class="fog-layer fog-a"></div>
+  <div class="fog-layer fog-b"></div>
+  <div class="vignette"></div>
+
+  <div class="floating-candles" id="floatingCandles"></div>
+
+  <div class="landing-content">
+    <div class="eyebrow" id="eyebrow">
+      <span class="eyebrow-rule"></span>
+      <span class="eyebrow-dot"></span>
+      <span>An Interactive Ceremony</span>
+      <span class="eyebrow-rule flip"></span>
+    </div>
+    <h1 class="title" id="title">The <em>Sorting</em><br>Ceremony</h1>
+    <p class="subtitle" id="subtitle">Sixty seconds. A few careful questions.<br>One house you didn't choose — it chose you.</p>
+
+    <div class="cta-wrap" id="ctaWrap">
+      <svg class="cta-ring-svg" viewBox="0 0 180 180">
+        <circle class="cta-ring-path" id="ctaRing" cx="90" cy="90" r="88" pathLength="1"/>
+      </svg>
+      <button class="cta-btn" id="beginBtn">
+        <svg class="cta-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round">
+          <line x1="3" y1="21" x2="15" y2="9"/>
+          <circle cx="18.2" cy="5.8" r="2.1"/>
+          <line x1="19.7" y1="2.8" x2="21" y2="1.5"/>
+          <line x1="21.2" y1="5.8" x2="22.7" y2="5.8"/>
+          <line x1="18.2" y1="2.3" x2="18.2" y2="0.8"/>
+        </svg>
+        <span class="cta-label">Begin the<br>Ceremony</span>
+      </button>
+    </div>
+  </div>
+
+  <div class="landing-hint" id="landingHint">the hall grows quiet</div>
+</section>
+
+<!-- SCENE 2: THE HAT AWAKENS -->
+<section id="scene-hat" class="scene">
+  <div class="hat-glow" id="hatGlow"></div>
+
+  <div class="hat-stage" id="hatStage">
+    <svg class="hat-svg" id="hatSvg" viewBox="0 0 260 300" preserveAspectRatio="xMidYMid meet">
+      <defs>
+        <radialGradient id="hatShade" cx="35%" cy="18%" r="85%">
+          <stop offset="0%" stop-color="#2a2438"/>
+          <stop offset="55%" stop-color="#15111c"/>
+          <stop offset="100%" stop-color="#07060a"/>
+        </radialGradient>
+      </defs>
+
+      <!-- brim -->
+      <path id="hatBrim" d="M18,255 C55,278 205,278 242,255 C230,272 198,286 130,286 C62,286 30,272 18,255 Z"
+        fill="url(#hatShade)" stroke="var(--gold-dim)" stroke-width="1.4"/>
+
+      <!-- crumpled conical body -->
+      <path id="hatCone" d="M130,8
+         C120,36 152,52 136,82
+         C160,76 126,118 150,138
+         C118,148 154,172 130,188
+         C158,182 118,214 140,228
+         C102,230 62,238 42,252
+         C58,232 92,148 112,88
+         C120,54 122,28 130,8 Z"
+        fill="url(#hatShade)" stroke="var(--gold-dim)" stroke-width="1.2"/>
+
+      <!-- worn fold lines -->
+      <path class="hat-fold" d="M58,250 C90,192 108,120 130,18" fill="none" stroke="var(--gold-dim)" stroke-width="0.8" opacity="0.4"/>
+      <path class="hat-fold" d="M96,251 C110,182 122,110 132,24" fill="none" stroke="var(--gold-dim)" stroke-width="0.8" opacity="0.3"/>
+      <path class="hat-crack" id="hatCrack" d="M78,236 C86,214 94,188 100,160" fill="none" stroke-width="1" opacity="0"/>
+
+      <!-- buckle -->
+      <rect x="93" y="260" width="74" height="15" rx="2" fill="#0b0a0f" stroke="var(--gold)" stroke-width="1"/>
+      <circle cx="130" cy="267.5" r="4.5" fill="var(--gold)" opacity="0.9"/>
+
+      <!-- face: eyes + mouth, hidden until the hat "wakes" -->
+      <g id="hatFace">
+        <ellipse class="hat-eye" id="eyeL" cx="98" cy="204" rx="9" ry="2.2" fill="var(--gold)"/>
+        <ellipse class="hat-eye" id="eyeR" cx="150" cy="202" rx="9" ry="2.2" fill="var(--gold)"/>
+        <path class="hat-mouth" id="hatMouth" d="M104,231 Q127,231 151,229" fill="none" stroke="var(--gold-dim)" stroke-width="2" stroke-linecap="round"/>
+      </g>
+    </svg>
+  </div>
+
+  <div class="dialogue">
+    <div class="dialogue-line" id="dialogueLine"><span class="cursor"></span></div>
+  </div>
+  <div class="skip-hint" id="skipHint">tap to continue</div>
+</section>
+
+<!-- SCENE 3: THE CEREMONY (adaptive questions) -->
+<section id="scene-question" class="scene">
+  <div class="vignette"></div>
+  <div class="question-wrap">
+    <div class="progress-track" id="progressTrack"></div>
+    <div class="question-text" id="questionText"></div>
+    <div class="choices" id="choicesWrap"></div>
+  </div>
+</section>
+
+<!-- SCENE 4: THE HAT THINKS -->
+<section id="scene-thinking" class="scene">
+  <div class="hat-glow" id="thinkingGlow"></div>
+  <div class="dialogue">
+    <div class="dialogue-line" id="thinkingLine"><span class="cursor"></span></div>
+  </div>
+</section>
+
+<!-- SCENE 5: THE REVEAL -->
+<section id="scene-reveal" class="scene">
+  <div class="reveal-aura" id="revealAura"></div>
+
+  <div class="reveal-wrap">
+
+    <div class="reveal-eyebrow" id="revealEyebrow">You belong in</div>
+    <div class="reveal-rule top" id="ruleTop"></div>
+    <h2 class="reveal-house-name" id="revealHouseName"></h2>
+    <div class="reveal-rule bottom" id="ruleBottom"></div>
+    <div class="trait-tags" id="traitTags"></div>
+
+    <div class="crest-stage" id="crestStage">
+      <div class="crest-ring-outer"></div>
+      <svg class="crest-svg" id="crestSvg" viewBox="0 0 220 220"></svg>
+      <div class="crest-shine"></div>
+    </div>
+
+    
+
+    <div class="banner-row" id="bannerRow"></div>
+
+    <div class="continue-gate" id="continueGate">
+      <button class="reveal-btn primary" id="continueBtn">Continue</button>
+    </div>
+
+    <div class="house-detail" id="houseDetail">
+      <div class="house-detail-inner">
+        <h4 id="houseDetailTitle"></h4>
+        <p id="houseDetailText"></p>
+      </div>
+    </div>
+
+
+    <!-- revealed after Continue -->
+    <div class="profile-panel" id="profilePanel">
+      <div class="profile-corner-tl"></div><div class="profile-corner-tr"></div>
+      <div class="profile-corner-bl"></div><div class="profile-corner-br"></div>
+
+      <div class="badge-block" id="badgeBlock">
+        <svg class="badge-ring-text" viewBox="0 0 108 108">
+          <defs><path id="ringPath" d="M 54,54 m -46,0 a 46,46 0 1,1 92,0 a 46,46 0 1,1 -92,0"/></defs>
+          <text><textPath href="#ringPath" id="ringLabel">OFFICIALLY SORTED • HOUSE SEAL •</textPath></text>
+        </svg>
+        <div class="badge-seal"><svg id="certSealSvg" viewBox="0 0 220 220"></svg></div>
+      </div>
+
+      <div class="cert-body-wrap">
+        <div class="profile-eyebrow">Official Record of Sorting</div>
+        <div class="badge-seal-house" id="badgeHouseName"></div>
+        <div class="profile-rule"></div>
+
+        <div class="parchment-card" id="parchmentCard">
+          <p class="parchment-text" id="parchmentText"></p>
+        </div>
+
+        <div class="radar-wrap" id="radarWrap"></div>
+      </div>
+
+      <div class="badge-caption">
+        <div>Sealed on<b id="badgeDate"></b></div>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="var(--house-accent)" stroke-width="1"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="4"/></svg>
+      </div>
+    </div>
+
+    <div class="reveal-actions" id="revealActionsFinal" style="display:none;">
+      <button class="reveal-btn ghost" id="viewHouseBtn">View House</button>
+      <button class="reveal-btn primary" id="downloadBtn">Download Certificate</button>
+      <button class="reveal-btn ghost" id="restartBtn">Sort Again</button>
+    </div>
+
+  </div>
+</section>
+
+
+<script type="module">
+
+
+/* ============================================================
+   CONFIG — all copy lives here. Swap generic names for
+   Hogwarts-specific ones (or your own invented houses) by
+   editing this object only.
+   ============================================================ */
+const CONFIG = {
+  hatLines: [
+    "Another student...",
+    "Interesting...",
+    "Come closer...",
+    "Let's discover where you truly belong."
+  ],
+  lineDelayMs: 550,      // pause before a line starts typing, after previous fades
+  charSpeedMs: 38,       // typing speed per character
+  holdAfterLineMs: 900   // how long a finished line sits before fading out
+};
+
+const canvas = document.getElementById('canvas-bg');
+const ctx = canvas.getContext('2d');
+let w, h, particles;
+
+function resize(){
+  w = canvas.width = window.innerWidth;
+  h = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resize);
+resize();
+
+function makeParticle(){
+  return {
+    x: Math.random() * w,
+    y: h + Math.random() * 100,
+    r: Math.random() * 1.6 + 0.4,
+    speed: Math.random() * 0.35 + 0.08,
+    drift: (Math.random() - 0.5) * 0.25,
+    alpha: Math.random() * 0.5 + 0.1,
+    hue: Math.random() > 0.75 ? 'ember' : 'gold',
+    flicker: Math.random() * Math.PI * 2
+  };
+}
+
+const PARTICLE_COUNT = window.innerWidth < 640 ? 40 : 80;
+particles = Array.from({length: PARTICLE_COUNT}, makeParticle);
+
+function drawParticles(){
+  ctx.clearRect(0, 0, w, h);
+  for(const p of particles){
+    p.y -= p.speed;
+    p.x += p.drift;
+    p.flicker += 0.02;
+    const flicker = (Math.sin(p.flicker) + 1) / 2;
+    const color = p.hue === 'ember' ? '139,95,191' : '201,169,97';
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+    ctx.fillStyle = `rgba(${color}, ${p.alpha * (0.4 + flicker * 0.6)})`;
+    ctx.fill();
+    if(p.y < -20){
+      Object.assign(p, makeParticle(), { y: h + 20 });
+    }
+  }
+  requestAnimationFrame(drawParticles);
+}
+drawParticles();
+
+const floatingCandles = document.getElementById('floatingCandles');
+const CANDLE_LAYOUT = {
+  desktop: [
+    { left: 5,  top: 10, scale: 0.75 },
+    { left: 15, top: 26, scale: 1.05 },
+    { left: 7,  top: 47, scale: 0.85 },
+    { left: 19, top: 66, scale: 1.15 },
+    { left: 9,  top: 88, scale: 0.7  },
+    { left: 92, top: 16, scale: 1.0  },
+    { left: 82, top: 38, scale: 0.8  },
+    { left: 94, top: 60, scale: 1.1  },
+    { left: 85, top: 84, scale: 0.75 }
+  ],
+  mobile: [
+    { left: 8,  top: 14, scale: 0.75 },
+    { left: 6,  top: 50, scale: 1.0  },
+    { left: 10, top: 86, scale: 0.8  },
+    { left: 91, top: 20, scale: 0.85 },
+    { left: 90, top: 58, scale: 1.05 },
+    { left: 88, top: 90, scale: 0.7  }
+  ]
+};
+
+function jitter(v, range){ return v + (Math.random()-0.5)*range; }
+
+function buildCandle(idx, spot){
+  const wrap = document.createElement('div');
+  wrap.className = 'candle';
+  const leftPct = jitter(spot.left, 1.2);
+  const topPct = jitter(spot.top, 1.2);
+  const size = 15 * spot.scale + Math.random()*3;
+  const tilt = (Math.random()-0.5)*6;
+  wrap.style.left = `${leftPct}%`; wrap.style.top = `${topPct}%`;
+  wrap.style.width = `${size}px`; wrap.style.opacity = 0.55 + spot.scale*0.35;
+  wrap.style.transform = `rotate(${tilt}deg)`;
+  wrap.innerHTML = `
+    <svg class="candle-svg" viewBox="0 0 32 104">
+      <defs>
+        <radialGradient id="flameGrad-${idx}" cx="50%" cy="30%" r="65%">
+          <stop offset="0%" stop-color="#fffaf0"/><stop offset="38%" stop-color="#ffcf78"/>
+          <stop offset="100%" stop-color="#c9873b" stop-opacity="0"/>
+        </radialGradient>
+        <radialGradient id="bloomGrad-${idx}" cx="50%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#f0bb5e" stop-opacity="0.5"/>
+          <stop offset="55%" stop-color="#8b5fbf" stop-opacity="0.12"/>
+          <stop offset="100%" stop-color="#8b5fbf" stop-opacity="0"/>
+        </radialGradient>
+        <linearGradient id="waxGrad-${idx}" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#d9cca6"/><stop offset="42%" stop-color="#f2e8cf"/>
+          <stop offset="60%" stop-color="#efe3c8"/><stop offset="100%" stop-color="#c9bb92"/>
+        </linearGradient>
+        <filter id="soften-${idx}" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="3"/></filter>
+      </defs>
+      <ellipse class="candle-glow" cx="16" cy="17" rx="17" ry="21" fill="url(#bloomGrad-${idx})" filter="url(#soften-${idx})"/>
+      <path class="candle-flame-outer" d="M16,6 C21,13 22.5,20 16,28 C9.5,20 11,13 16,6 Z" fill="url(#flameGrad-${idx})" opacity="0.7" filter="url(#soften-${idx})"/>
+      <path class="candle-flame" d="M16,9 C19.6,14.6 20.4,19.6 16,25 C11.6,19.6 12.4,14.6 16,9 Z" fill="url(#flameGrad-${idx})"/>
+      <rect x="15.3" y="24.5" width="1.4" height="6" fill="#2c2110"/>
+      <path d="M9,32 C9,29.5 12,28 16,28 C20,28 23,29.5 23,32 L23,34 C23,35.6 20,37 16,37 C12,37 9,35.6 9,34 Z" fill="url(#waxGrad-${idx})"/>
+      <rect x="9" y="34" width="14" height="60" rx="2.5" fill="url(#waxGrad-${idx})"/>
+      <rect x="12.4" y="36" width="1.4" height="55" fill="#ffffff" opacity="0.14"/>
+      <ellipse cx="16" cy="94" rx="7" ry="2" fill="#a89568" opacity="0.5"/>
+    </svg>`;
+  floatingCandles.appendChild(wrap);
+  const flame = wrap.querySelector('.candle-flame');
+  const flameOuter = wrap.querySelector('.candle-flame-outer');
+  const glow = wrap.querySelector('.candle-glow');
+  gsap.to(wrap, { y:`+=${5+Math.random()*7}`, x:`+=${(Math.random()-0.5)*5}`, duration:4+Math.random()*3, yoyo:true, repeat:-1, ease:'sine.inOut', delay:Math.random()*2 });
+  gsap.to([flame, flameOuter], { scaleY:1.08+Math.random()*0.08, scaleX:0.93, duration:0.4+Math.random()*0.4, yoyo:true, repeat:-1, ease:'sine.inOut', delay:Math.random() });
+  gsap.to(glow, { opacity:0.55, duration:1.6+Math.random()*1.2, yoyo:true, repeat:-1, ease:'sine.inOut', delay:Math.random() });
+}
+const layout = window.innerWidth < 640 ? CANDLE_LAYOUT.mobile : CANDLE_LAYOUT.desktop;
+layout.forEach((spot, i) => buildCandle(i, spot));
+
+const ctaRing = document.getElementById('ctaRing');
+const landingHint = document.getElementById('landingHint');
+
+const tl = gsap.timeline({ delay: 0.3 });
+tl.to('#floatingCandles', { opacity: 1, duration: 2.6, ease: 'sine.out' }, 0)
+  .to('#eyebrow', { opacity: 1, duration: 1, ease: 'power1.out' }, '-=1.6')
+  .to('#title', { opacity: 1, duration: 1.4, ease: 'power2.out' }, '-=0.5')
+  .to('#subtitle', { opacity: 1, duration: 1.2, ease: 'power1.out' }, '-=0.8')
+  .to('#ctaWrap', { opacity: 1, duration: 1, ease: 'power1.out' }, '-=0.6')
+  .to(landingHint, { opacity: 1, duration: 1.2 }, '-=0.4');
+
+tl.eventCallback('onComplete', () => {
+  gsap.to(ctaRing, { opacity: 0.55, duration: 1.8, ease: 'sine.inOut', yoyo: true, repeat: -1 });
+});
+
+/* ============================================================
+   Scene transition: Landing -> Hat Awakens
+   ============================================================ */
+const beginBtn = document.getElementById('beginBtn');
+const sceneLanding = document.getElementById('scene-landing');
+const sceneHat = document.getElementById('scene-hat');
+const hatGlow = document.getElementById('hatGlow');
+const dialogueLine = document.getElementById('dialogueLine');
+const skipHint = document.getElementById('skipHint');
+
+const hatStage = document.getElementById('hatStage');
+const hatConePath = document.getElementById('hatCone');
+const hatBrimPath = document.getElementById('hatBrim');
+const hatCrackPath = document.getElementById('hatCrack');
+const eyeL = document.getElementById('eyeL');
+const eyeR = document.getElementById('eyeR');
+const hatMouth = document.getElementById('hatMouth');
+
+/* prep the cone/brim/crack strokes for a self-drawing reveal */
+[hatConePath, hatBrimPath, hatCrackPath].forEach(path => {
+  const len = path.getTotalLength();
+  path.style.strokeDasharray = len;
+  path.style.strokeDashoffset = len;
+});
+
+let transitioning = false;
+
+beginBtn.addEventListener('click', () => {
+  if(transitioning) return;
+  transitioning = true;
+
+  const exitTl = gsap.timeline();
+  exitTl.to('.landing-content, #landingHint', { opacity: 0, y: -20, duration: 0.8, ease: 'power2.in' })
+    .to(sceneLanding, { opacity: 0, duration: 1, ease: 'power2.inOut' }, '-=0.4')
+    .set(sceneLanding, { display: 'none' })
+    .call(() => { sceneHat.classList.add('active'); })
+    .to(sceneHat, { opacity: 1, duration: 1.2, ease: 'power1.inOut' })
+    .to(hatGlow, { opacity: 1, duration: 2, ease: 'sine.out' }, '-=1')
+    .to(hatStage, { opacity: 1, duration: 1, ease: 'power2.out' }, '-=1.6')
+    .to([hatConePath, hatBrimPath], { strokeDashoffset: 0, duration: 1.7, ease: 'power2.inOut' }, '-=0.9')
+    .call(() => {
+      /* a single low creak-shudder as the fabric finishes settling */
+      gsap.timeline()
+        .to(hatStage, { x: -3, rotate: -0.6, duration: 0.06 })
+        .to(hatStage, { x: 2, rotate: 0.4, duration: 0.06 })
+        .to(hatStage, { x: 0, rotate: 0, duration: 0.1 });
+    })
+    .to(hatCrackPath, { strokeDashoffset: 0, opacity: 0.55, duration: 0.8, ease: 'power1.out' }, '-=0.3')
+    .fromTo([eyeL, eyeR], { scaleY: 0.05, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.35, ease: 'power2.out', stagger: 0.08 })
+    .call(() => { eyeL.classList.add('awake'); eyeR.classList.add('awake'); })
+    .to(hatMouth, { opacity: 1, duration: 0.5 })
+    .from(dialogueLine, { scale: 0.85, opacity: 0, duration: 0.9, ease: 'back.out(2)' }, '-=0.6')
+    .call(runDialogue);
+});
+
+/* ============================================================
+   Typewriter dialogue sequencer
+   ============================================================ */
+async function typeLine(text, el){
+  return new Promise(resolve => {
+    let i = 0;
+    el.innerHTML = '<span class="cursor"></span>';
+    const interval = setInterval(() => {
+      i++;
+      el.innerHTML = text.slice(0, i) + '<span class="cursor"></span>';
+      if(i >= text.length){
+        clearInterval(interval);
+        resolve();
+      }
+    }, CONFIG.charSpeedMs);
+  });
+}
+
+function fadeLineOut(el){
+  return gsap.to(el, { opacity: 0, duration: 0.5, ease: 'power1.in' });
+}
+
+/* Runs an ordered list of lines through the typewriter effect on
+   the given element, toggling the 3D hat's talking wobble for the
+   duration. Shared by Scene 2 (hat awakens) and Scene 4 (hat thinks)
+   so both beats stay visually consistent. If opts.mouthEl is given,
+   the hat's stitched mouth stretches subtly in sync with the typing,
+   like it's actually speaking the words. */
+async function runTypedSequence(lines, el, opts = {}){
+  const lineDelayMs = opts.lineDelayMs ?? CONFIG.lineDelayMs;
+  const holdAfterLineMs = opts.holdAfterLineMs ?? CONFIG.holdAfterLineMs;
+  const mouthEl = opts.mouthEl || null;
+
+  for(let idx = 0; idx < lines.length; idx++){
+    if(idx > 0){
+      await fadeLineOut(el);
+      await new Promise(r => setTimeout(r, lineDelayMs));
+      el.style.opacity = 1;
+    }
+
+    let talkTween = null;
+    if(mouthEl){
+      talkTween = gsap.to(mouthEl, {
+        scaleY: 1.6, duration: 0.11, repeat: -1, yoyo: true, ease: 'sine.inOut'
+      });
+    }
+
+    await typeLine(lines[idx], el);
+
+    if(talkTween){
+      talkTween.kill();
+      gsap.to(mouthEl, { scaleY: 1, duration: 0.2, ease: 'power1.out' });
+    }
+
+    await new Promise(r => setTimeout(r, holdAfterLineMs));
+  }
+  
+}
+
+async function runDialogue(){
+  await runTypedSequence(CONFIG.hatLines, dialogueLine, { mouthEl: hatMouth });
+  gsap.to(skipHint, { opacity: 1, duration: 1 });
+  hatReadyToAdvance = true;
+  sceneHat.style.cursor = 'pointer';
+}
+
+let hatReadyToAdvance = false;
+
+sceneHat.style.cursor = 'default';
+
+sceneHat.addEventListener('click', () => {
+  if(!sceneHat.classList.contains('active')) return;
+  if(!hatReadyToAdvance) return;
+  startQuestionCeremony();
+});
+
+/* ============================================================
+   SCENE 3 — Adaptive question ceremony
+   ============================================================ */
+
+/* Trait dimensions the whole engine scores against.
+   Extend freely — questions and houses just need matching keys. */
+const TRAITS = ['courage','curiosity','ambition','loyalty','wisdom','empathy'];
+
+/* House definitions: a weight per trait (how strongly that trait
+   pulls toward this house). This is the stand-in for the real
+   trained classifier — swap computeHouseScores() for a model call
+   later without touching the UI/question logic below. */
+CONFIG.houses = {
+  Gryffindor:{ label:'Gryffindor', initial:'G', animal:'lion', accent:'#c9403a', accent2:'#e8c15a', glow:'201,64,58',
+    motto:'Bravery is a decision, made again and again.',
+    traits:['Bravery','Daring','Nerve'],
+    blurb:'Gryffindor moves first and reckons with it after. Its students are the ones who speak up in the room that goes quiet, and rarely need to be asked twice.',
+    weights:{ courage:1.0, ambition:0.4, curiosity:0.1, loyalty:0.3, wisdom:0.0, empathy:0.2 } },
+  Ravenclaw:{ label:'Ravenclaw', initial:'R', animal:'eagle', accent:'#3f6fb0', accent2:'#c8a95a', glow:'63,111,176',
+    motto:'A mind that stops asking questions has stopped growing.',
+    traits:['Wit','Learning','Insight'],
+    blurb:'Ravenclaw can\u2019t leave a loose thread alone. Its students would rather sit with an unanswered question than accept a comfortable but incomplete one.',
+    weights:{ curiosity:1.0, wisdom:0.7, courage:0.1, ambition:0.1, loyalty:0.0, empathy:0.2 } },
+  Hufflepuff:{ label:'Hufflepuff', initial:'H', animal:'badger', accent:'#d9a721', accent2:'#3a3a3a', glow:'217,167,33',
+    motto:'Loyalty is the work of showing up.',
+    traits:['Loyalty','Patience','Fair Play'],
+    blurb:'Hufflepuff holds the room together. Its students are rarely the loudest, but they\u2019re the ones people quietly count on when things get difficult.',
+    weights:{ loyalty:1.0, empathy:0.6, courage:0.2, wisdom:0.2, curiosity:0.0, ambition:0.0 } },
+  Slytherin:{ label:'Slytherin', initial:'S', animal:'serpent', accent:'#2f7a4f', accent2:'#c7c9cc', glow:'47,122,79',
+    motto:'Ambition is not unkind. It is exact.',
+    traits:['Ambition','Cunning','Resourcefulness'],
+    blurb:'Slytherin wants to be somewhere it isn\u2019t yet, and has already worked out the fastest way there. Its students set the terms and let others catch up.',
+    weights:{ ambition:1.0, courage:0.3, wisdom:0.2, curiosity:0.3, loyalty:0.0, empathy:0.0 } }
+};
+/* Question bank. Each choice nudges one or more traits.
+   Keep deltas roughly in [-2, 2] so no single answer dominates. */
+CONFIG.questionBank = [
+  { id:'q1', text:'A stranger\u2019s carelessness costs you something real, but reporting them will ruin their life over one mistake.',
+    choices:[
+      { text:'Report them. Consequences exist for a reason.', delta:{ courage:2, ambition:1 } },
+      { text:'Let it go, and never mention it again.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Find out why it happened before deciding anything.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Let it go \u2014 publicly. It\u2019s worth more to me as leverage than as revenge.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q2', text:'You\u2019re offered a shortcut to something you\u2019ve worked years for. It\u2019s not illegal, just deeply unfair to everyone still doing it the hard way.',
+    choices:[
+      { text:'Take it, and don\u2019t waste a second feeling guilty about it.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Take it, and tell everyone exactly how I did it.', delta:{ courage:2, ambition:1 } },
+      { text:'Decline. The version of this win I want doesn\u2019t skip anyone.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Study it first \u2014 I want to understand why it exists before I touch it.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q3', text:'A group project is failing because one person refuses to pull their weight. The deadline doesn\u2019t move.',
+    choices:[
+      { text:'Confront them directly, in front of the group, right now.', delta:{ courage:2, ambition:1 } },
+      { text:'Quietly absorb their share so the group doesn\u2019t suffer for it.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Redesign the plan so their failure can\u2019t sink the rest of it.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Let them fail, visibly, so it\u2019s never my problem again.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q4', text:'You discover a secret that would seriously damage someone you dislike. No one would ever trace it back to you.',
+    choices:[
+      { text:'Use it, carefully, whenever it becomes useful.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Destroy it. I don\u2019t want that kind of power lying around.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Confront them with it directly instead of hiding behind it.', delta:{ courage:2, ambition:1 } },
+      { text:'Investigate it fully before deciding it\u2019s even true.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q5', text:'Everyone around you agrees on something you\u2019re almost certain is wrong.',
+    choices:[
+      { text:'Say so, immediately, regardless of how it lands.', delta:{ courage:2 } },
+      { text:'Say nothing yet, but start quietly gathering proof.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Go along with it \u2014 the group matters more than being right today.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Let them believe it. Being the only one who knows the truth is its own advantage.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q6', text:'You\u2019re handed authority over people who didn\u2019t choose you and don\u2019t fully trust you yet.',
+    choices:[
+      { text:'Make the hard calls immediately and let respect follow later.', delta:{ courage:2, ambition:1 } },
+      { text:'Spend the first stretch just listening before changing anything.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Study exactly how the group actually operates before touching it.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Consolidate the position fast, before anyone else tries to.', delta:{ ambition:2, courage:1 } }
+    ]},
+  { id:'q7', text:'Someone betrays you in a way that costs you something significant. They ask you not to tell anyone.',
+    choices:[
+      { text:'Tell everyone. They don\u2019t get to control the story too.', delta:{ courage:2 } },
+      { text:'Keep it quiet for now \u2014 information is worth more unspent.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Talk to them privately, and actually try to understand why.', delta:{ wisdom:2, empathy:1 } },
+      { text:'Keep it quiet because exposing them would hurt people who don\u2019t deserve it.', delta:{ loyalty:2, empathy:1 } }
+    ]},
+  { id:'q8', text:'You can end a conflict permanently, but it means humiliating someone who\u2019s already losing.',
+    choices:[
+      { text:'Do it. Mercy at that point is just carelessness.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Don\u2019t. Winning like that isn\u2019t winning.', delta:{ empathy:2, loyalty:1 } },
+      { text:'End it a harder way that costs me more but leaves them intact.', delta:{ courage:2, empathy:1 } },
+      { text:'Look for a way to end it that doesn\u2019t require humiliating anyone.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q9', text:'You\u2019re the only one who noticed a serious problem before it became public. Speaking up will make you a target.',
+    choices:[
+      { text:'Speak up anyway, loudly, before anyone can bury it.', delta:{ courage:2 } },
+      { text:'Fix it quietly first, then decide if anyone needs to know.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Document everything carefully before doing anything else.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Sit on it until I know exactly how it benefits me to reveal it.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q10', text:'A rival offers a temporary alliance that would help you both, but only one of you can win in the end.',
+    choices:[
+      { text:'Take it, and plan from day one how the split ends.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Take it, honestly, and worry about the ending when it comes.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Take it, but only after mapping every way it could go wrong.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Refuse. I\u2019d rather win or lose on my own terms.', delta:{ courage:2, ambition:1 } }
+    ]},
+  { id:'q11', text:'You\u2019re asked to deliver bad news that will devastate someone who trusts you completely.',
+    choices:[
+      { text:'Say it straight, immediately, no matter how it lands.', delta:{ courage:2 } },
+      { text:'Take the time to say it in the way that hurts them least.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Get the full picture first so I\u2019m not making it worse with half-truths.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Delay it until the timing works better for me.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q12', text:'A door is left open that would let you see something you were never meant to see.',
+    choices:[
+      { text:'Look. Knowing is always better than not knowing.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Look \u2014 but only because something feels wrong and I need to know why.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Close it and forget I saw it.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Announce I found it, right then, in front of whoever\u2019s around.', delta:{ courage:2 } }
+    ]},
+  { id:'q13', text:'You can win a real advantage by letting someone else take the blame for your mistake.',
+    choices:[
+      { text:'Do it. I\u2019ll make it worth their while, quietly, later.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Never. I\u2019ll take the hit before I let that happen.', delta:{ courage:2, empathy:1 } },
+      { text:'Own it publicly, immediately, before anyone can assume otherwise.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Figure out first whether it would actually hurt them, then decide.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q14', text:'Someone is spreading a rumor about you that isn\u2019t true, but correcting it will expose something private instead.',
+    choices:[
+      { text:'Correct it anyway. I decide what\u2019s private, not the rumor.', delta:{ courage:2 } },
+      { text:'Let the rumor stand. Some costs aren\u2019t worth paying.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Let it stand, then quietly figure out who started it.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Find out first if the truth actually helps me here.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q15', text:'You\u2019ve built something impressive, and someone asks to take equal credit for it \u2014 they helped, but not equally.',
+    choices:[
+      { text:'Refuse outright, publicly, without softening it.', delta:{ courage:2, ambition:1 } },
+      { text:'Give it, generously \u2014 credit matters less to me than to them.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Give it, strategically \u2014 it costs me little and buys real loyalty.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Lay out exactly what each of us contributed and let the facts decide.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q16', text:'A younger, less experienced person is about to make a costly mistake you could stop.',
+    choices:[
+      { text:'Stop them immediately, loudly, before it happens.', delta:{ courage:2 } },
+      { text:'Let them make it \u2014 some lessons only stick that way.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Sit with them through it so they\u2019re not learning it alone.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Explain exactly why it\u2019s a mistake, and let them choose anyway.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q17', text:'You find out a system everyone trusts is quietly broken, and exploiting it would benefit only you.',
+    choices:[
+      { text:'Exploit it. If it\u2019s that easy, someone will eventually. Might as well be me.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Expose it publicly, immediately, whatever the fallout.', delta:{ courage:2 } },
+      { text:'Fix it quietly so no one else gets hurt by it.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Study exactly how deep the flaw goes before doing anything.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q18', text:'Someone challenges you in front of others, clearly trying to provoke a reaction.',
+    choices:[
+      { text:'Meet it head-on. Backing down isn\u2019t in me.', delta:{ courage:2 } },
+      { text:'Stay calm and let their own behavior do the damage.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Defuse it \u2014 it\u2019s not worth the fallout for either of us.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Let it slide, publicly, and settle it privately, on my terms.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q19', text:'You\u2019re given a chance to erase a past failure from everyone\u2019s memory but your own.',
+    choices:[
+      { text:'Take it. Why carry weight nobody else remembers?', delta:{ ambition:2, curiosity:1 } },
+      { text:'Refuse. I earned that failure and I\u2019ll keep it.', delta:{ courage:2 } },
+      { text:'Refuse \u2014 it shaped who looks out for me now, and who I look out for.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Take it only after fully understanding what I\u2019d actually lose.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q20', text:'A close friend asks you to choose between them and someone you just met who\u2019s clearly being wronged.',
+    choices:[
+      { text:'Side with whoever\u2019s actually right, friend or not.', delta:{ courage:2 } },
+      { text:'Side with my friend. That bond isn\u2019t up for negotiation.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Get the full story from both sides before choosing anything.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Stay out of it until I know which side is more useful to be on.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q21', text:'You realize you could win people\u2019s trust faster by being slightly less honest about who you are.',
+    choices:[
+      { text:'Never. I\u2019d rather be trusted slowly for the real thing.', delta:{ courage:2 } },
+      { text:'Do it. Trust is a tool, and tools get used.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Stay exactly as I am \u2014 the right people will find their way to it.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Test it carefully first, to see if it\u2019s even true.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q22', text:'Something you built is about to be taken credit for by someone more senior than you.',
+    choices:[
+      { text:'Call it out directly, in the room, right then.', delta:{ courage:2, ambition:1 } },
+      { text:'Let it happen once \u2014 I\u2019ll remember it, and it\u2019ll matter later.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Let it go. My name being on it was never really the point.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Document it quietly so the record exists, without confrontation.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q23', text:'You\u2019re asked to make a decision that will hurt fewer people if you act coldly, and more people if you act kindly.',
+    choices:[
+      { text:'Act coldly. Fewer people hurt is what actually matters.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Act kindly anyway \u2014 I won\u2019t optimize people into numbers.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Act on instinct, whatever it costs, and live with it after.', delta:{ courage:2 } },
+      { text:'Look harder for the option nobody\u2019s considered yet.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q24', text:'A locked door stands between you and information that isn\u2019t technically yours to have.',
+    choices:[
+      { text:'Open it. Rules like that are rarely written for people like me.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Knock. If it matters, I\u2019ll ask outright.', delta:{ courage:2 } },
+      { text:'Leave it. Some things aren\u2019t mine to take.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Find a way to learn what\u2019s inside without breaking anything.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q25', text:'You\u2019re recognized publicly for something, but you know the credit really belongs to someone quieter than you.',
+    choices:[
+      { text:'Redirect it immediately, in the same breath.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Accept it, and use the platform to say something true.', delta:{ courage:2 } },
+      { text:'Accept it. Recognition finds who\u2019s positioned for it, not always who earned it.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Correct the record carefully, with the facts laid out plainly.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q26', text:'Someone offers you a way to guarantee your safety by putting someone else at quiet risk instead.',
+    choices:[
+      { text:'Refuse it outright \u2014 that trade isn\u2019t one I\u2019ll make.', delta:{ courage:2 } },
+      { text:'Refuse it \u2014 I couldn\u2019t live with that kind of safety.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Take it, and make sure I never need to explain why.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Find out exactly what \u201crisk\u201d means before deciding anything.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q27', text:'You\u2019re mid-plan when new information suggests you were wrong from the start.',
+    choices:[
+      { text:'Change course immediately, in front of everyone, no excuses.', delta:{ courage:2 } },
+      { text:'Change course quietly and let the results speak for themselves.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Stay the course a little longer \u2014 people are counting on the plan, not the doubt.', delta:{ loyalty:2, empathy:1 } },
+      { text:'Adjust privately while still appearing certain in public.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q28', text:'A position of real influence opens up. You\u2019re qualified, but so is someone you respect more than yourself.',
+    choices:[
+      { text:'Go for it anyway. Respect isn\u2019t the same as deserving it more.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Step aside for them, honestly, without resentment.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Go for it loudly and let the competition be honest.', delta:{ courage:2, ambition:1 } },
+      { text:'Ask myself hard questions about which of us is actually better suited.', delta:{ wisdom:2, curiosity:1 } }
+    ]},
+  { id:'q29', text:'You catch yourself about to make a choice purely out of anger.',
+    choices:[
+      { text:'Make it anyway. At least it\u2019ll be honest.', delta:{ courage:2 } },
+      { text:'Stop, and wait until the anger has somewhere useful to go.', delta:{ wisdom:2, curiosity:1 } },
+      { text:'Stop, because someone could get hurt who doesn\u2019t deserve it.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Use the anger deliberately \u2014 it\u2019s a tool, if aimed right.', delta:{ ambition:2, curiosity:1 } }
+    ]},
+  { id:'q30', text:'You\u2019re offered forgiveness for something you did, but accepting it means admitting a version of yourself you\u2019d rather forget.',
+    choices:[
+      { text:'Accept it, fully, out loud, even though it\u2019s humiliating.', delta:{ courage:2 } },
+      { text:'Accept it quietly and let it change how I act, not just how I feel.', delta:{ empathy:2, loyalty:1 } },
+      { text:'Accept it strategically \u2014 closing that door is worth more than the discomfort.', delta:{ ambition:2, curiosity:1 } },
+      { text:'Sit with it honestly before deciding whether I even agree with it.', delta:{ wisdom:2, curiosity:1 } }
+    ]}
+];
+
+const QUESTIONS_PER_CEREMONY = 6;
+let personalityVector = Object.fromEntries(TRAITS.map(t => [t, 0]));
+let askedIds = [];
+let currentQuestion = null;
+let chosenAnswers = [];
+
+function computeTraitFrequency(){
+  const freq = Object.fromEntries(TRAITS.map(t => [t, 0]));
+  for(const q of CONFIG.questionBank){
+    for(const choice of q.choices){
+      for(const t of Object.keys(choice.delta)){
+        freq[t] += Math.abs(choice.delta[t]);
+      }
+    }
+  }
+  return freq;
+}
+const TRAIT_FREQUENCY = computeTraitFrequency();
+
+function computeHouseScores(vector){
+  const normalized = {};
+  for(const t of TRAITS){
+    normalized[t] = (vector[t] || 0) / (TRAIT_FREQUENCY[t] || 1);
+  }
+  const raw = {};
+  for(const [name, house] of Object.entries(CONFIG.houses)){
+    raw[name] = TRAITS.reduce((sum, t) => sum + (normalized[t] || 0) * (house.weights[t] || 0), 0);
+  }
+  // softmax for readable confidence percentages
+  const values = Object.values(raw);
+  const max = Math.max(...values, 0);
+  const exps = Object.fromEntries(Object.entries(raw).map(([k,v]) => [k, Math.exp(v - max)]));
+  const total = Object.values(exps).reduce((a,b) => a+b, 0) || 1;
+  const probs = Object.fromEntries(Object.entries(exps).map(([k,v]) => [k, v/total]));
+  return { raw, probs };
+}
+
+const API_URL = 'http://127.0.0.1:8000/sort';
+
+async function getHouseProbabilities(vector){
+  try{
+    const res = await fetch(API_URL, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(vector)
+    });
+    if(!res.ok) throw new Error(`API returned ${res.status}`);
+    return await res.json();
+  } catch(err){
+    console.warn('Sorting API unavailable, falling back to local scoring:', err);
+    return computeHouseScores(vector).probs;
+  }
+}
+
+/* Adaptive selection: for each unasked question, simulate applying
+   each of its choices to the current vector and measure how much
+   spread that produces in the gap between the current top two
+   houses. The question with the widest spread is the one most
+   likely to separate the leading candidates \u2014 so it's asked next. */
+function pickNextQuestion(){
+  const remaining = CONFIG.questionBank.filter(q => !askedIds.includes(q.id));
+  if(remaining.length === 0) return null;
+
+  const { probs } = computeHouseScores(personalityVector);
+  const ranked = Object.entries(probs).sort((a,b) => b[1]-a[1]);
+  const [houseA, houseB] = [ranked[0][0], ranked[1] ? ranked[1][0] : ranked[0][0]];
+
+  const scored = remaining.map(q => {
+    const gaps = q.choices.map(choice => {
+      const simVector = { ...personalityVector };
+      for(const [trait, d] of Object.entries(choice.delta)){
+        simVector[trait] = (simVector[trait] || 0) + d;
+      }
+      const { raw } = computeHouseScores(simVector);
+      return raw[houseA] - raw[houseB];
+    });
+    const spread = Math.max(...gaps) - Math.min(...gaps);
+    return { q, spread };
+  });
+
+  scored.sort((a, b) => b.spread - a.spread);
+
+  const poolSize = Math.min(10, scored.length);
+  const pick = Math.floor(Math.random() * poolSize);
+  return scored[pick].q;
+}
+
+function renderProgress(){
+  progressTrack.innerHTML = '';
+  for(let i = 0; i < QUESTIONS_PER_CEREMONY; i++){
+    const dot = document.createElement('div');
+    dot.className = 'progress-dot';
+    if(i < askedIds.length) dot.classList.add('filled');
+    if(i === askedIds.length) dot.classList.add('current');
+    progressTrack.appendChild(dot);
+  }
+}
+
+function renderQuestion(q){
+  currentQuestion = q;
+  renderProgress();
+  questionText.textContent = q.text;
+  choicesWrap.innerHTML = '';
+
+  const buttons = q.choices.map((choice, i) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.textContent = choice.text;
+    btn.addEventListener('click', () => handleChoice(choice, btn, buttons));
+    choicesWrap.appendChild(btn);
+    return btn;
+  });
+
+  gsap.fromTo(buttons,
+    { opacity: 0, y: 10 },
+    { opacity: 1, y: 0, duration: 0.5, stagger: 0.08, ease: 'power1.out', delay: 0.15 }
+  );
+}
+
+function handleChoice(choice, chosenBtn, allButtons){
+  allButtons.forEach(b => b.disabled = true);
+  chosenBtn.classList.add('chosen');
+  allButtons.forEach(b => { if(b !== chosenBtn) b.classList.add('faded'); });
+
+  for(const [trait, d] of Object.entries(choice.delta)){
+    personalityVector[trait] = (personalityVector[trait] || 0) + d;
+  }
+  askedIds.push(currentQuestion.id);
+  chosenAnswers.push({ choiceText: choice.text, delta: choice.delta });
+
+  gsap.to([questionText, ...allButtons], {
+    opacity: 0, duration: 0.5, delay: 0.5, ease: 'power1.in',
+    onComplete: advanceCeremony
+  });
+}
+
+function advanceCeremony(){
+  if(askedIds.length >= QUESTIONS_PER_CEREMONY){
+    endCeremony();
+    return;
+  }
+  const next = pickNextQuestion();
+  renderQuestion(next);
+  gsap.fromTo([questionText], { opacity: 0 }, { opacity: 1, duration: 0.4 });
+}
+
+function startQuestionCeremony(){
+  const exitTl = gsap.timeline();
+  exitTl.to(sceneHat, { opacity: 0, duration: 0.8, ease: 'power2.inOut' })
+    .set(sceneHat, { display: 'none' })
+    .call(() => sceneQuestion.classList.add('active'))
+    .to(sceneQuestion, { opacity: 1, duration: 1, ease: 'power1.inOut' })
+    .call(() => {
+      askedIds = [];
+      personalityVector = Object.fromEntries(TRAITS.map(t => [t, 0]));
+      chosenAnswers = [];
+      renderQuestion(pickNextQuestion());
+    });
+}
+
+const sceneQuestion = document.getElementById('scene-question');
+const sceneThinking = document.getElementById('scene-thinking');
+const sceneReveal = document.getElementById('scene-reveal');
+const progressTrack = document.getElementById('progressTrack');
+const questionText = document.getElementById('questionText');
+const choicesWrap = document.getElementById('choicesWrap');
+const thinkingLine = document.getElementById('thinkingLine');
+const thinkingGlow = document.getElementById('thinkingGlow');
+
+function traitLabel(t){ return t; }
+
+/* Builds a short "why you were sorted" paragraph from whichever
+   two traits ended up highest, referencing the top house's motto
+   and naming the runner-up house honestly rather than pretending
+   the result was unanimous. */
+const HOUSE_COPY = {
+  Gryffindor:{
+    praises:[
+      'There\u2019s a kind of clarity most people don\u2019t have, and you kept showing it.',
+      'Some people wait for permission to act. You were never one of them.',
+      'You have a talent for moving while everyone else is still deciding whether to.'
+    ],
+    insights:[
+      'not because you wanted the credit, but because someone had to.',
+      'and you didn\u2019t stop to calculate what it might cost you first.',
+      'while most people were still weighing the safe version of that choice.'
+    ],
+    closers:[
+      'The Hat doesn\u2019t sort nerve like yours into Ravenclaw or Hufflepuff. It goes to Gryffindor, and it goes there without hesitation.',
+      'That\u2019s not recklessness. It\u2019s conviction, and the Hat knows exactly which house it belongs to \u2014 Gryffindor.',
+      'Courage that consistent isn\u2019t an accident. It\u2019s Gryffindor, plainly.'
+    ]
+  },
+  Ravenclaw:{
+    praises:[
+      'Some people move through the world collecting answers. You collect the right questions instead.',
+      'You have a patience most people mistake for hesitation \u2014 it isn\u2019t.',
+      'There\u2019s a stillness in how you think that most people talk right past.'
+    ],
+    insights:[
+      'no performance in it, just the quiet refusal to accept a comfortable but incomplete answer.',
+      'over the faster, louder options everyone else reached for first.',
+      'because getting it right mattered more to you than getting it done.'
+    ],
+    closers:[
+      'That patience isn\u2019t hesitation. It\u2019s precision. It belongs to exactly one house \u2014 Ravenclaw.',
+      'The Hat has sorted a lot of clever people. Far fewer of them are actually curious. You are \u2014 Ravenclaw.',
+      'That kind of mind doesn\u2019t settle, and the Hat has only ever seen that in Ravenclaw.'
+    ]
+  },
+  Hufflepuff:{
+    praises:[
+      'You\u2019re the kind of person other people quietly rely on without saying it out loud.',
+      'There\u2019s a steadiness in you that doesn\u2019t ask to be noticed, and rarely is.',
+      'Some people show up when it\u2019s convenient. You showed up anyway.'
+    ],
+    insights:[
+      'no performance in it, just done.',
+      'because someone needed it to be true, even if no one was watching.',
+      'while the easier, more self-serving option sat right there, unused.'
+    ],
+    closers:[
+      'That\u2019s not a small thing to be. That\u2019s Hufflepuff, through and through.',
+      'The Hat doesn\u2019t mistake that for softness. It\u2019s the steadiest thing it measures \u2014 Hufflepuff.',
+      'Loyalty that consistent isn\u2019t common, and the Hat knows exactly where it belongs \u2014 Hufflepuff.'
+    ]
+  },
+  Slytherin:{
+    praises:[
+      'There\u2019s a kind of clarity most people don\u2019t have, and you kept showing it.',
+      'Some people want to be liked. You wanted to be right, and further ahead.',
+      'You have a rare habit of asking what a choice actually gets you, not just how it looks.'
+    ],
+    insights:[
+      'not because you wanted the credit, but because someone had to, and you were willing to be that person.',
+      'while everyone else was still negotiating with the easier, smaller version of the same choice.',
+      'and you never once apologized for wanting more out of it.'
+    ],
+    closers:[
+      'The Hat doesn\u2019t sort ambition like yours into Hufflepuff or Ravenclaw. It goes to Slytherin, and it goes there without hesitation.',
+      'That\u2019s not a flattering trait to everyone else. It\u2019s an honest one, and it\u2019s Slytherin\u2019s alone.',
+      'Ambition with a plan attached is rare, and the Hat rarely mistakes it for anything but Slytherin.'
+    ]
+  }
+};
+
+function scoreChoiceForHouse(delta, houseKey){
+  const weights = CONFIG.houses[houseKey].weights;
+  return Object.entries(delta).reduce((sum, [t, d]) => sum + d * (weights[t] || 0), 0);
+}
+
+function buildExplanation(topHouseKey, secondHouseKey, chosenAnswers){
+  const secondHouse = CONFIG.houses[secondHouseKey];
+  const copy = HOUSE_COPY[topHouseKey];
+  const praise = copy.praises[Math.floor(Math.random() * copy.praises.length)];
+  const insight = copy.insights[Math.floor(Math.random() * copy.insights.length)];
+  const closer = copy.closers[Math.floor(Math.random() * copy.closers.length)];
+
+  const ranked = chosenAnswers.slice().sort((a, b) =>
+    scoreChoiceForHouse(b.delta, topHouseKey) - scoreChoiceForHouse(a.delta, topHouseKey)
+  );
+  const topChoice = ranked[0];
+  const quoteLine = topChoice
+    ? `When it came down to it, you chose \u201c${topChoice.choiceText}\u201d \u2014 ${insight}`
+    : '';
+
+  return `${praise} ${quoteLine} ${closer} A quieter pull toward ${secondHouse.label} showed up along the way, but never enough to move you.`;
+}
+
+/* Builds the "hat thinks" dialogue lines dynamically from the
+   two strongest traits, so the pause-and-ellipsis beat reflects
+   this specific ceremony rather than being static copy. */
+function buildThinkingLines(vector, secondHouseKey){
+  const ranked = TRAITS.slice().sort((a,b) => (vector[b]||0) - (vector[a]||0));
+  const [t1, t2] = ranked;
+  const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
+  return [
+    `${cap(t1)}...`,
+    `Very ${t1}...`,
+    `I see ${t2} too...`,
+    `A pull toward ${CONFIG.houses[secondHouseKey].label}...`,
+    `This is not an easy decision...`
+  ];
+}
+
+/* ---------- Crest (SVG) ---------- */
+const ICONS = {
+  lion(cx, cy, r, c1, c2){
+    let spikes = '';
+    const count = 14;
+    for(let i=0;i<count;i++){
+      const a0 = (Math.PI*2*i/count);
+      const a1 = a0 + (Math.PI*2/count)*0.5;
+      const a2 = a0 + (Math.PI*2/count);
+      const x0=cx+Math.cos(a0)*r*0.56, y0=cy+Math.sin(a0)*r*0.56;
+      const x1=cx+Math.cos(a1)*r*1.14, y1=cy+Math.sin(a1)*r*1.14;
+      const x2=cx+Math.cos(a2)*r*0.56, y2=cy+Math.sin(a2)*r*0.56;
+      spikes += `<polygon points="${x0},${y0} ${x1},${y1} ${x2},${y2}" fill="${c2}" opacity="0.92"/>`;
+    }
+    return `<g>${spikes}
+      <circle cx="${cx}" cy="${cy}" r="${r*0.6}" fill="${c1}"/>
+      <ellipse cx="${cx-r*0.2}" cy="${cy-r*0.04}" rx="${r*0.085}" ry="${r*0.1}" fill="#14100a"/>
+      <ellipse cx="${cx+r*0.2}" cy="${cy-r*0.04}" rx="${r*0.085}" ry="${r*0.1}" fill="#14100a"/>
+      <path d="M ${cx-r*0.09},${cy+r*0.16} L ${cx+r*0.09},${cy+r*0.16} L ${cx},${cy+r*0.3} Z" fill="#14100a"/>
+    </g>`;
+  },
+  eagle(cx, cy, r, c1, c2){
+    return `<g>
+      <path d="M ${cx-r*0.85},${cy-r*0.1}
+               C ${cx-r*0.5},${cy-r*0.72} ${cx+r*0.32},${cy-r*0.75} ${cx+r*0.5},${cy-r*0.24}
+               C ${cx+r*0.66},${cy+r*0.04} ${cx+r*0.32},${cy+r*0.14} ${cx+r*0.13},${cy+r*0.1}
+               C ${cx+r*0.04},${cy+r*0.34} ${cx-r*0.28},${cy+r*0.48} ${cx-r*0.56},${cy+r*0.28}
+               C ${cx-r*0.8},${cy+r*0.14} ${cx-r*0.9},${cy+r*0.14} ${cx-r*0.85},${cy-r*0.1} Z" fill="${c1}"/>
+      <path d="M ${cx+r*0.46},${cy-r*0.18} L ${cx+r*0.98},${cy-r*0.04} L ${cx+r*0.5},${cy+r*0.12} Z" fill="${c2}"/>
+      <circle cx="${cx+r*0.08}" cy="${cy-r*0.26}" r="${r*0.065}" fill="#14140f"/>
+    </g>`;
+  },
+  badger(cx, cy, r, c1, c2){
+    return `<g>
+      <ellipse cx="${cx}" cy="${cy}" rx="${r*0.72}" ry="${r*0.6}" fill="${c1}"/>
+      <path d="M ${cx},${cy-r*0.6} C ${cx-r*0.13},${cy-r*0.2} ${cx-r*0.13},${cy+r*0.2} ${cx},${cy+r*0.48}
+               C ${cx+r*0.13},${cy+r*0.2} ${cx+r*0.13},${cy-r*0.2} ${cx},${cy-r*0.6} Z" fill="${c2}"/>
+      <path d="M ${cx-r*0.52},${cy-r*0.48} L ${cx-r*0.28},${cy-r*0.72} L ${cx-r*0.14},${cy-r*0.4} Z" fill="${c1}"/>
+      <path d="M ${cx+r*0.52},${cy-r*0.48} L ${cx+r*0.28},${cy-r*0.72} L ${cx+r*0.14},${cy-r*0.4} Z" fill="${c1}"/>
+      <circle cx="${cx-r*0.26}" cy="${cy-r*0.02}" r="${r*0.06}" fill="#14140f"/>
+      <circle cx="${cx+r*0.26}" cy="${cy-r*0.02}" r="${r*0.06}" fill="#14140f"/>
+      <ellipse cx="${cx}" cy="${cy+r*0.26}" rx="${r*0.08}" ry="${r*0.055}" fill="#14140f"/>
+    </g>`;
+  },
+  serpent(cx, cy, r, c1, c2){
+    return `<g>
+      <path d="M ${cx-r*0.78},${cy+r*0.68}
+               C ${cx-r*0.88},${cy+r*0.1} ${cx-r*0.2},${cy+r*0.14} ${cx-r*0.3},${cy-r*0.34}
+               C ${cx-r*0.37},${cy-r*0.72} ${cx+r*0.15},${cy-r*0.82} ${cx+r*0.4},${cy-r*0.48}"
+        fill="none" stroke="${c1}" stroke-width="${r*0.32}" stroke-linecap="round"/>
+      <path d="M ${cx+r*0.4},${cy-r*0.48} L ${cx+r*0.74},${cy-r*0.66} L ${cx+r*0.66},${cy-r*0.27} Z" fill="${c1}"/>
+      <circle cx="${cx+r*0.54}" cy="${cy-r*0.53}" r="${r*0.055}" fill="${c2}"/>
+      <path d="M ${cx+r*0.74},${cy-r*0.6} L ${cx+r*0.9},${cy-r*0.68} M ${cx+r*0.74},${cy-r*0.6} L ${cx+r*0.88},${cy-r*0.5}"
+        stroke="${c2}" stroke-width="1.6" fill="none"/>
+    </g>`;
+  }
+};
+
+function buildCrest(houseKey){
+  const h = CONFIG.houses[houseKey];
+  crestSvg.innerHTML = `
+    <defs>
+      <radialGradient id="crestMetal" cx="35%" cy="25%" r="80%">
+        <stop offset="0%" stop-color="${h.accent2}"/>
+        <stop offset="55%" stop-color="${h.accent}"/>
+        <stop offset="100%" stop-color="#1c1712"/>
+      </radialGradient>
+    </defs>
+    <circle cx="110" cy="110" r="98" fill="none" stroke="${h.accent}" stroke-width="1" opacity="0.3"/>
+    <circle cx="110" cy="110" r="86" fill="url(#crestMetal)" stroke="${h.accent2}" stroke-width="2"/>
+    <circle cx="110" cy="110" r="86" fill="none" stroke="#0a0a12" stroke-width="1" opacity="0.4"/>
+    ${ICONS[h.animal](110, 114, 48, '#0a0a12', h.accent2)}
+  `;
+}
+
+function buildBanners(topHouse){
+  bannerRow.innerHTML = '';
+  Object.entries(CONFIG.houses).forEach(([key, h]) => {
+    const wrap = document.createElement('div');
+    wrap.className = 'banner' + (key === topHouse ? ' is-winner' : '');
+    wrap.style.setProperty('--house-accent', h.accent);
+    wrap.innerHTML = `
+      <svg viewBox="0 0 74 118">
+        <path d="M4,0 H70 V96 L37,116 L4,96 Z" fill="${h.accent}" opacity="${key===topHouse?0.85:0.35}"/>
+        <path d="M4,0 H70 V96 L37,116 L4,96 Z" fill="none" stroke="${h.accent2}" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="37" cy="42" r="17" fill="none" stroke="${h.accent2}" stroke-width="1.5" opacity="0.7"/>
+        ${ICONS[h.animal](37, 43, 12, h.accent2, '#0a0a12')}
+      </svg>
+      <div class="banner-label">${h.label}</div>
+    `;
+    bannerRow.appendChild(wrap);
+  });
+}
+
+/* ---------- Radar chart (SVG, hand-drawn, no chart lib) ---------- */
+function buildCertTraits(vector, houseKey){
+  const maxVal = 8;
+  const ranked = TRAITS.slice().sort((a,b) => (vector[b]||0)-(vector[a]||0)).slice(0,4);
+  radarWrap.innerHTML = ranked.map(t => {
+    const pct = Math.round(Math.max(0, Math.min(1, (vector[t]||0)/maxVal)) * 100);
+    return `
+      <div class="trait-row">
+        <div class="trait-name">${t}</div>
+        <div class="trait-track"><div class="trait-fill" data-pct="${pct}" style="right:100%"></div></div>
+        <div class="trait-pct">${pct}%</div>
+      </div>`;
+  }).join('');
+}
+
+function buildSealCrest(houseKey){
+  const h = CONFIG.houses[houseKey];
+  certSealSvg.innerHTML = ICONS[h.animal](110, 112, 46, '#0a0a12', h.accent2);
+  ringLabel.textContent = `OFFICIALLY SORTED • HOUSE ${h.label.toUpperCase()} • OFFICIALLY SORTED • HOUSE ${h.label.toUpperCase()} •`;
+}
+
+/* ---------- Confetti burst ---------- */
+function fireConfettiBurst(houseKey){
+  const h = CONFIG.houses[houseKey];
+  const colors = [h.accent, h.accent2, '#c9a961', '#e8dfc8'];
+
+  for(let i=0;i<180;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const size = 4 + Math.random()*5;
+    p.style.width = size+'px';
+    p.style.height = (size*0.4)+'px';
+    p.style.background = colors[Math.floor(Math.random()*colors.length)];
+    p.style.borderRadius = '1px';
+    document.body.appendChild(p);
+    const angle = Math.random()*Math.PI*2;
+    const dist = 140 + Math.random()*340;
+    gsap.set(p, { opacity:1, x:0, y:0, rotate:0 });
+    gsap.to(p, {
+      x: Math.cos(angle)*dist, y: Math.sin(angle)*dist - 80 + Math.random()*140,
+      rotate: Math.random()*720 - 360, opacity:0,
+      duration: 1.6 + Math.random()*1.2, ease:'power2.out',
+      onComplete: () => p.remove()
+    });
+  }
+  for(let i=0;i<90;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    const size = 2 + Math.random()*3;
+    p.style.width = size+'px'; p.style.height = size+'px'; p.style.borderRadius='50%';
+    p.style.background = colors[Math.floor(Math.random()*2)];
+    p.style.boxShadow = `0 0 6px 2px rgba(${h.glow},0.6)`;
+    document.body.appendChild(p);
+    const angle = Math.random()*Math.PI*2;
+    const dist = 80 + Math.random()*260;
+    gsap.set(p, { opacity:1, x:0, y:0 });
+    gsap.to(p, {
+      x: Math.cos(angle)*dist, y: Math.sin(angle)*dist - 200 - Math.random()*160,
+      opacity:0, duration: 2 + Math.random()*1.4, ease:'power1.out',
+      onComplete: () => p.remove()
+    });
+  }
+  for(let i=0;i<30;i++){
+    const p = document.createElement('div');
+    p.className = 'confetti-piece';
+    p.style.width='8px'; p.style.height='14px';
+    p.style.background = 'transparent';
+    p.style.borderRadius = '60% 10% 60% 10%';
+    p.style.border = `1px solid ${h.accent2}`;
+    p.style.opacity = '0.5';
+    document.body.appendChild(p);
+    const startX = (Math.random()-0.5) * window.innerWidth * 0.8;
+    gsap.set(p, { x:startX, y:-window.innerHeight*0.5, rotate: Math.random()*360, opacity:0.6 });
+    gsap.to(p, {
+      y: window.innerHeight*0.6, x: startX + (Math.random()-0.5)*160,
+      rotate: `+=${180+Math.random()*180}`, opacity:0,
+      duration: 3.5 + Math.random()*2, ease:'sine.inOut', delay: Math.random()*1.2,
+      onComplete: () => p.remove()
+    });
+  }
+}
+
+function screenShake(){
+  const tl = gsap.timeline();
+  tl.to('.reveal-wrap', { x: -10, duration: 0.05 })
+    .to('.reveal-wrap', { x: 8, duration: 0.05 })
+    .to('.reveal-wrap', { x: -6, duration: 0.05 })
+    .to('.reveal-wrap', { x: 4, duration: 0.05 })
+    .to('.reveal-wrap', { x: 0, duration: 0.08 });
+}
+
+
+/* ---------- Scene sequencing ---------- */
+async function endCeremony(){
+  const probs = await getHouseProbabilities(personalityVector);
+  const ranked = Object.entries(probs).sort((a,b) => b[1]-a[1]);
+  const [topHouse, topProb] = ranked[0];
+  const [secondHouse, secondProb] = ranked[1];
+  // ...rest of the function is unchanged
+
+  const thinkingLines = buildThinkingLines(personalityVector, secondHouse);
+
+  const exitTl = gsap.timeline();
+  exitTl.to(sceneQuestion, { opacity: 0, duration: 0.8, ease: 'power2.inOut' })
+    .set(sceneQuestion, { display: 'none' })
+    .call(() => {
+  sceneThinking.classList.add('active');
+  thinkingGlow.style.background = `radial-gradient(circle, rgba(139,95,191,0.18), transparent 70%)`;
+})
+    .to(sceneThinking, { opacity: 1, duration: 1, ease: 'power1.inOut' })
+    .to(thinkingGlow, { opacity: 1, duration: 2, ease: 'sine.out' }, '-=1')
+    .call(async () => {
+      await runTypedSequence(thinkingLines, thinkingLine, { lineDelayMs: 450, holdAfterLineMs: 650 });
+
+      await new Promise(resolve => {
+        gsap.to(sceneThinking, { opacity: 0, duration: 0.8, ease: 'power2.inOut', onComplete: resolve });
+      });
+      sceneThinking.style.display = 'none';
+      sceneThinking.classList.remove('active');
+
+      revealHouse(topHouse, topProb, secondHouse, secondProb, personalityVector, chosenAnswers);
+    });
+}
+
+function revealHouse(topHouse, topProb, secondHouse, secondProb, personalityVector, chosenAnswers){
+  const h = CONFIG.houses[topHouse];
+
+  document.documentElement.style.setProperty('--house-accent', h.accent);
+  document.documentElement.style.setProperty('--house-accent-2', h.accent2);
+  document.documentElement.style.setProperty('--house-glow', h.glow);
+
+  buildBanners(topHouse);
+  buildCrest(topHouse);
+  buildCertTraits(personalityVector, topHouse);
+  buildSealCrest(topHouse);
+
+  revealHouseName.textContent = h.label;
+  traitTags.innerHTML = h.traits.map(t => `<span>${t}</span>`).join('');
+  parchmentText.textContent = buildExplanation(topHouse, secondHouse, chosenAnswers);
+  badgeHouseName.textContent = h.label;
+  badgeDate.textContent = new Date().toLocaleDateString(undefined, { year:'numeric', month:'long', day:'numeric' });
+  houseDetailTitle.textContent = h.label + ' \u2014 ' + h.motto;
+  houseDetailText.textContent = h.blurb;
+
+  gsap.set([revealHouseName, ruleTop, ruleBottom, traitTags, crestStage,
+  continueGate, profilePanel, revealActionsFinal,
+  revealAura], { clearProps:'all' });
+gsap.set([revealHouseName, continueGate, profilePanel,
+  houseDetail], { opacity:0 });
+  gsap.set(ruleTop, { opacity:0, scaleX:0 });
+  gsap.set(ruleBottom, { opacity:0, scaleX:0 });
+  gsap.set(traitTags, { opacity:0, y:10 });
+  gsap.set(crestStage, { opacity:0, scale:0.6 });
+  gsap.set(bannerRow.children, { opacity:0, y:-40 });
+  gsap.set(revealAura, { opacity:0 });
+  revealActionsFinal.style.display = 'none';
+  houseDetail.classList.remove('open');
+
+  sceneReveal.classList.add('active');
+  gsap.set(sceneReveal, { opacity:1, display:'flex' });
+
+  const tl = gsap.timeline();
+
+  tl.to(flashOverlay, { opacity:1, duration:0.06 })
+    .call(screenShake)
+    .to(flashOverlay, { opacity:0, duration:0.5, ease:'power2.out' })
+    .to(revealAura, { opacity:1, duration:1.4 }, '-=1')
+    .to(ruleTop, { opacity:1, scaleX:1, duration:0.6, ease:'power2.out' }, '-=0.2')
+    .to(revealHouseName, { opacity:1, duration:0.9, ease:'power2.out' }, '-=0.4')
+    .to(ruleBottom, { opacity:1, scaleX:1, duration:0.6, ease:'power2.out' }, '-=0.5')
+    .to(traitTags, { opacity:1, y:0, duration:0.6 }, '-=0.3')
+    .to(crestStage, { opacity:1, scale:1, duration:0.9, ease:'back.out(1.5)' }, '-=0.2')
+    .call(() => fireConfettiBurst(topHouse))
+    .to(bannerRow.children, { opacity:1, y:0, duration:0.6, stagger:0.07, ease:'back.out(1.4)' }, '-=0.3')
+.to(continueGate, { opacity:1, duration:0.6 });
+}
+
+/* ---------- Reveal-screen elements + actions ---------- */
+const flashOverlay = document.getElementById('flashOverlay');
+const revealAura = document.getElementById('revealAura');
+const bannerRow = document.getElementById('bannerRow');
+const revealHouseName = document.getElementById('revealHouseName');
+const ruleTop = document.getElementById('ruleTop');
+const ruleBottom = document.getElementById('ruleBottom');
+const traitTags = document.getElementById('traitTags');
+const crestStage = document.getElementById('crestStage');
+const crestSvg = document.getElementById('crestSvg');
+const continueGate = document.getElementById('continueGate');
+const continueBtn = document.getElementById('continueBtn');
+const parchmentCard = document.getElementById('parchmentCard');
+const profilePanel = document.getElementById('profilePanel');
+const parchmentText = document.getElementById('parchmentText');
+const radarWrap = document.getElementById('radarWrap');
+const badgeBlock = document.getElementById('badgeBlock');
+const badgeHouseName = document.getElementById('badgeHouseName');
+const badgeDate = document.getElementById('badgeDate');
+const certSealSvg = document.getElementById('certSealSvg');
+const ringLabel = document.getElementById('ringLabel');
+const houseDetail = document.getElementById('houseDetail');
+const houseDetailTitle = document.getElementById('houseDetailTitle');
+const houseDetailText = document.getElementById('houseDetailText');
+const viewHouseBtn = document.getElementById('viewHouseBtn');
+const downloadBtn = document.getElementById('downloadBtn');
+const restartBtn = document.getElementById('restartBtn');
+
+continueBtn.addEventListener('click', () => {
+  const tl = gsap.timeline();
+  tl.to(continueGate, { opacity:0, duration:0.4, onComplete: () => continueGate.style.display='none' })
+    .to(profilePanel, { opacity:1, duration:0.7, ease:'power2.out' }, '-=0.1')
+    .to(badgeBlock, { opacity:1, scale:1, rotate:0, duration:0.6, ease:'back.out(2.2)' }, '-=0.35')
+    .to(parchmentCard, { opacity:1, duration:0.6, ease:'power2.out' }, '-=0.2')
+    .call(() => {
+      radarWrap.querySelectorAll('.trait-fill').forEach(el => {
+        gsap.to(el, { right: `${100 - el.dataset.pct}%`, duration:0.9, ease:'power2.out' });
+      });
+    }, null, '-=0.1')
+    .call(() => { revealActionsFinal.style.display='flex'; })
+    .fromTo(revealActionsFinal, { opacity:0 }, { opacity:1, duration:0.6 });
+});
+
+viewHouseBtn.addEventListener('click', () => {
+  houseDetail.classList.toggle('open');
+  gsap.to(houseDetail, { opacity: houseDetail.classList.contains('open') ? 1 : 0, duration:0.4 });
+});
+
+downloadBtn.addEventListener('click', async () => {
+  downloadBtn.disabled = true;
+  downloadBtn.textContent = 'Preparing…';
+
+  await document.fonts.ready;
+  profilePanel.classList.add('capture-freeze');
+
+  try{
+    const canvas = await html2canvas(profilePanel, {
+      backgroundColor: '#0d0d15',
+      scale: 3,
+      useCORS: true,
+      logging: false
+    });
+
+    const dataUrl = canvas.toDataURL('image/png');
+    const a = document.createElement('a');
+    a.href = dataUrl;
+    a.download = `sorting-certificate-${badgeHouseName.textContent.toLowerCase()}.png`;
+    a.click();
+  } catch(err){
+    console.error('Certificate capture failed:', err);
+    alert('Something went wrong generating your certificate. Please try again.');
+  } finally {
+    profilePanel.classList.remove('capture-freeze');
+    downloadBtn.disabled = false;
+    downloadBtn.textContent = 'Download Certificate';
+  }
+});
+
+restartBtn.addEventListener('click', () => location.reload());
+</script>
+</body>
+</html>

@@ -1,0 +1,38 @@
+{
+  "traits_order": [
+    "courage",
+    "curiosity",
+    "ambition",
+    "loyalty",
+    "wisdom",
+    "empathy"
+  ],
+  "house_labels": [
+    "Gryffindor",
+    "Hufflepuff",
+    "Ravenclaw",
+    "Slytherin"
+  ],
+  "model_type": "LogisticRegression",
+  "best_params": {
+    "C": 0.5
+  },
+  "cv_accuracy": 0.9231,
+  "test_accuracy": 0.9317,
+  "scaler_mean": [
+    5.362310643759755,
+    5.018713068501444,
+    5.198259279907937,
+    4.4393917396479905,
+    4.538411111008872,
+    4.356489903246929
+  ],
+  "scaler_scale": [
+    2.2442114197068723,
+    2.54459040340166,
+    2.408132844618266,
+    2.666721666531214,
+    2.056964268273771,
+    1.8670698272115551
+  ]
+}
